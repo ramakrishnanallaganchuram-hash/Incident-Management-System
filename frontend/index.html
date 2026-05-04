@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMS Dashboard</title>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body>
+    <h1>Incident Management System</h1>
+    
+    <h2>Active Incidents</h2>
+    <div id="incidents" hx-get="http://localhost:8080/incidents" hx-trigger="load, every 5s">
+        Loading...
+    </div>
+    
+    <h2>Submit Signal</h2>
+    <form hx-post="http://localhost:8080/signals" hx-target="#result">
+        <input name="component_id" placeholder="Component ID" required>
+        <textarea name="payload" placeholder="Payload JSON" required></textarea>
+        <button type="submit">Submit</button>
+    </form>
+    <div id="result"></div>
+</body>
+</html>

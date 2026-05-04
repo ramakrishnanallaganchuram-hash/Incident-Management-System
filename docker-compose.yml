@@ -1,0 +1,53 @@
+version: "3.9"
+
+services:
+
+  db:
+    image: postgres:15
+    container_name: ims-db
+    restart: always
+    environment:
+      POSTGRES_DB: ims_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  mongo:
+    image: mongo:6
+    container_name: ims-mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:7
+    container_name: ims-redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: ./backend
+    container_name: ims-backend
+    restart: always
+    depends_on:
+      - db
+      - mongo
+      - redis
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/ims_db
+    command: >
+      uvicorn main:app
+      --host 0.0.0.0
+      --port 8080
+
+volumes:
+  postgres_data:
+  mongo_data:
